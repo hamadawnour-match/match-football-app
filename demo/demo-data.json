@@ -1,0 +1,290 @@
+{
+  "_note": "Bundled fixtures for screenshots/demo (DEMO=1). Shape matches src/providers/fivedollar.js. Rows are real fixtures from the provider; the in-play statuses and minutes are set so the live view can be shown outside a live match.",
+  "now": "2026-12-27T17:20:00+02:00",
+  "today": [
+    {
+      "id": "2775822393",
+      "league": {
+        "id": "4160026622",
+        "name": "England Premier League",
+        "nameAr": "الدوري الإنجليزي الممتاز",
+        "flag": "eng",
+        "country": "إنجلترا"
+      },
+      "home": "Coventry",
+      "away": "Chelsea",
+      "kickoffTs": 1798380000,
+      "status": "in_play",
+      "statusReason": null,
+      "minute": 80,
+      "scoreHome": 1,
+      "scoreAway": 3,
+      "halfHome": 0,
+      "halfAway": 1
+    },
+    {
+      "id": "2857706112",
+      "league": {
+        "id": "3723688071",
+        "name": "Egypt Division 1",
+        "nameAr": "الدوري المصري الممتاز",
+        "flag": "egy",
+        "country": "مصر"
+      },
+      "home": "Enppi",
+      "away": "National Bank of Egypt",
+      "kickoffTs": 1798383600,
+      "status": "in_play",
+      "statusReason": null,
+      "minute": 20,
+      "scoreHome": 1,
+      "scoreAway": 0,
+      "halfHome": 1,
+      "halfAway": 0
+    },
+    {
+      "id": "1524685058",
+      "league": {
+        "id": "4160026622",
+        "name": "England Premier League",
+        "nameAr": "الدوري الإنجليزي الممتاز",
+        "flag": "eng",
+        "country": "إنجلترا"
+      },
+      "home": "Man Utd",
+      "away": "Nottm Forest",
+      "kickoffTs": 1798389000,
+      "status": "scheduled",
+      "statusReason": null,
+      "minute": null,
+      "scoreHome": null,
+      "scoreAway": null,
+      "halfHome": null,
+      "halfAway": null
+    },
+    {
+      "id": "2457834003",
+      "league": {
+        "id": "3723688071",
+        "name": "Egypt Division 1",
+        "nameAr": "الدوري المصري الممتاز",
+        "flag": "egy",
+        "country": "مصر"
+      },
+      "home": "Pyramids FC",
+      "away": "El Zamalek",
+      "kickoffTs": 1798394400,
+      "status": "scheduled",
+      "statusReason": null,
+      "minute": null,
+      "scoreHome": null,
+      "scoreAway": null,
+      "halfHome": null,
+      "halfAway": null
+    },
+    {
+      "id": "569439548",
+      "league": {
+        "id": "4160026622",
+        "name": "England Premier League",
+        "nameAr": "الدوري الإنجليزي الممتاز",
+        "flag": "eng",
+        "country": "إنجلترا"
+      },
+      "home": "Crystal Palace",
+      "away": "Arsenal",
+      "kickoffTs": 1798398000,
+      "status": "scheduled",
+      "statusReason": null,
+      "minute": null,
+      "scoreHome": null,
+      "scoreAway": null,
+      "halfHome": null,
+      "halfAway": null
+    }
+  ],
+  "yesterday": [
+    {
+      "id": "2104126602",
+      "league": {
+        "id": "4160026622",
+        "name": "England Premier League",
+        "nameAr": "الدوري الإنجليزي الممتاز",
+        "flag": "eng",
+        "country": "إنجلترا"
+      },
+      "home": "Aston Villa",
+      "away": "Leeds",
+      "kickoffTs": 1798288200,
+      "status": "finished",
+      "statusReason": null,
+      "minute": null,
+      "scoreHome": 2,
+      "scoreAway": 0,
+      "halfHome": 2,
+      "halfAway": 0
+    },
+    {
+      "id": "37908842",
+      "league": {
+        "id": "4160026622",
+        "name": "England Premier League",
+        "nameAr": "الدوري الإنجليزي الممتاز",
+        "flag": "eng",
+        "country": "إنجلترا"
+      },
+      "home": "Everton",
+      "away": "Sunderland",
+      "kickoffTs": 1798297200,
+      "status": "finished",
+      "statusReason": null,
+      "minute": null,
+      "scoreHome": 0,
+      "scoreAway": 2,
+      "halfHome": 0,
+      "halfAway": 1
+    },
+    {
+      "id": "2436021711",
+      "league": {
+        "id": "4160026622",
+        "name": "England Premier League",
+        "nameAr": "الدوري الإنجليزي الممتاز",
+        "flag": "eng",
+        "country": "إنجلترا"
+      },
+      "home": "Fulham",
+      "away": "Brighton",
+      "kickoffTs": 1798297200,
+      "status": "finished",
+      "statusReason": null,
+      "minute": null,
+      "scoreHome": 0,
+      "scoreAway": 4,
+      "halfHome": 0,
+      "halfAway": 1
+    },
+    {
+      "id": "1344866902",
+      "league": {
+        "id": "4160026622",
+        "name": "England Premier League",
+        "nameAr": "الدوري الإنجليزي الممتاز",
+        "flag": "eng",
+        "country": "إنجلترا"
+      },
+      "home": "Ipswich",
+      "away": "Brentford",
+      "kickoffTs": 1798297200,
+      "status": "finished",
+      "statusReason": null,
+      "minute": null,
+      "scoreHome": 0,
+      "scoreAway": 0,
+      "halfHome": 0,
+      "halfAway": 0
+    },
+    {
+      "id": "3467762326",
+      "league": {
+        "id": "4160026622",
+        "name": "England Premier League",
+        "nameAr": "الدوري الإنجليزي الممتاز",
+        "flag": "eng",
+        "country": "إنجلترا"
+      },
+      "home": "Tottenham",
+      "away": "Bournemouth",
+      "kickoffTs": 1798297200,
+      "status": "finished",
+      "statusReason": null,
+      "minute": null,
+      "scoreHome": 1,
+      "scoreAway": 0,
+      "halfHome": 1,
+      "halfAway": 0
+    },
+    {
+      "id": "1443262292",
+      "league": {
+        "id": "4160026622",
+        "name": "England Premier League",
+        "nameAr": "الدوري الإنجليزي الممتاز",
+        "flag": "eng",
+        "country": "إنجلترا"
+      },
+      "home": "Hull",
+      "away": "Liverpool",
+      "kickoffTs": 1798306200,
+      "status": "finished",
+      "statusReason": null,
+      "minute": null,
+      "scoreHome": 1,
+      "scoreAway": 1,
+      "halfHome": 0,
+      "halfAway": 1
+    },
+    {
+      "id": "114984537",
+      "league": {
+        "id": "4160026622",
+        "name": "England Premier League",
+        "nameAr": "الدوري الإنجليزي الممتاز",
+        "flag": "eng",
+        "country": "إنجلترا"
+      },
+      "home": "Newcastle",
+      "away": "Man City",
+      "kickoffTs": 1798315200,
+      "status": "finished",
+      "statusReason": null,
+      "minute": null,
+      "scoreHome": 1,
+      "scoreAway": 2,
+      "halfHome": 1,
+      "halfAway": 2
+    }
+  ],
+  "live": [
+    {
+      "id": "2775822393",
+      "league": {
+        "id": "4160026622",
+        "name": "England Premier League",
+        "nameAr": "الدوري الإنجليزي الممتاز",
+        "flag": "eng",
+        "country": "إنجلترا"
+      },
+      "home": "Coventry",
+      "away": "Chelsea",
+      "kickoffTs": 1798380000,
+      "status": "in_play",
+      "statusReason": null,
+      "minute": 80,
+      "scoreHome": 1,
+      "scoreAway": 3,
+      "halfHome": 0,
+      "halfAway": 1
+    },
+    {
+      "id": "2857706112",
+      "league": {
+        "id": "3723688071",
+        "name": "Egypt Division 1",
+        "nameAr": "الدوري المصري الممتاز",
+        "flag": "egy",
+        "country": "مصر"
+      },
+      "home": "Enppi",
+      "away": "National Bank of Egypt",
+      "kickoffTs": 1798383600,
+      "status": "in_play",
+      "statusReason": null,
+      "minute": 20,
+      "scoreHome": 1,
+      "scoreAway": 0,
+      "halfHome": 1,
+      "halfAway": 0
+    }
+  ]
+}

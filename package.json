@@ -1,0 +1,15 @@
+{
+  "name": "match-football-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Arabic (Egyptian) football scores web app with a 15-minute blackout at prayer times.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "demo": "DEMO=1 node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED"
+}

@@ -1,0 +1,164 @@
+[
+  {
+    "country": "مصر",
+    "countryEn": "Egypt",
+    "tz": "Africa/Cairo",
+    "method": 5,
+    "cities": [
+      { "key": "cairo-eg", "name": "القاهرة", "en": "Cairo" },
+      { "key": "alexandria-eg", "name": "الإسكندرية", "en": "Alexandria" },
+      { "key": "giza-eg", "name": "الجيزة", "en": "Giza" },
+      { "key": "mansoura-eg", "name": "المنصورة", "en": "Mansoura" },
+      { "key": "asyut-eg", "name": "أسيوط", "en": "Asyut" },
+      { "key": "aswan-eg", "name": "أسوان", "en": "Aswan" }
+    ]
+  },
+  {
+    "country": "السعودية",
+    "countryEn": "Saudi Arabia",
+    "tz": "Asia/Riyadh",
+    "method": 4,
+    "cities": [
+      { "key": "makkah-sa", "name": "مكة", "en": "Makkah" },
+      { "key": "madinah-sa", "name": "المدينة", "en": "Madinah" },
+      { "key": "riyadh-sa", "name": "الرياض", "en": "Riyadh" },
+      { "key": "jeddah-sa", "name": "جدة", "en": "Jeddah" }
+    ]
+  },
+  {
+    "country": "الإمارات",
+    "countryEn": "United Arab Emirates",
+    "tz": "Asia/Dubai",
+    "method": 16,
+    "cities": [
+      { "key": "dubai-ae", "name": "دبي", "en": "Dubai" },
+      { "key": "abudhabi-ae", "name": "أبوظبي", "en": "Abu Dhabi" },
+      { "key": "sharjah-ae", "name": "الشارقة", "en": "Sharjah" }
+    ]
+  },
+  {
+    "country": "الكويت",
+    "countryEn": "Kuwait",
+    "tz": "Asia/Kuwait",
+    "method": 9,
+    "cities": [{ "key": "kuwait-kw", "name": "الكويت", "en": "Kuwait City" }]
+  },
+  {
+    "country": "قطر",
+    "countryEn": "Qatar",
+    "tz": "Asia/Qatar",
+    "method": 10,
+    "cities": [{ "key": "doha-qa", "name": "الدوحة", "en": "Doha" }]
+  },
+  {
+    "country": "الأردن",
+    "countryEn": "Jordan",
+    "tz": "Asia/Amman",
+    "method": 23,
+    "cities": [
+      { "key": "amman-jo", "name": "عمّان", "en": "Amman" },
+      { "key": "irbid-jo", "name": "إربد", "en": "Irbid" }
+    ]
+  },
+  {
+    "country": "المغرب",
+    "countryEn": "Morocco",
+    "tz": "Africa/Casablanca",
+    "method": 21,
+    "cities": [
+      { "key": "casablanca-ma", "name": "الدار البيضاء", "en": "Casablanca" },
+      { "key": "rabat-ma", "name": "الرباط", "en": "Rabat" },
+      { "key": "marrakesh-ma", "name": "مراكش", "en": "Marrakesh" }
+    ]
+  },
+  {
+    "country": "الجزائر",
+    "countryEn": "Algeria",
+    "tz": "Africa/Algiers",
+    "method": 19,
+    "cities": [
+      { "key": "algiers-dz", "name": "الجزائر", "en": "Algiers" },
+      { "key": "oran-dz", "name": "وهران", "en": "Oran" }
+    ]
+  },
+  {
+    "country": "تونس",
+    "countryEn": "Tunisia",
+    "tz": "Africa/Tunis",
+    "method": 18,
+    "cities": [
+      { "key": "tunis-tn", "name": "تونس", "en": "Tunis" },
+      { "key": "sfax-tn", "name": "صفاقس", "en": "Sfax" }
+    ]
+  },
+  {
+    "country": "تركيا",
+    "countryEn": "Turkey",
+    "tz": "Europe/Istanbul",
+    "method": 13,
+    "cities": [
+      { "key": "istanbul-tr", "name": "إسطنبول", "en": "Istanbul" },
+      { "key": "ankara-tr", "name": "أنقرة", "en": "Ankara" }
+    ]
+  },
+  {
+    "country": "باكستان",
+    "countryEn": "Pakistan",
+    "tz": "Asia/Karachi",
+    "method": 1,
+    "cities": [
+      { "key": "karachi-pk", "name": "كراتشي", "en": "Karachi" },
+      { "key": "lahore-pk", "name": "لاهور", "en": "Lahore" }
+    ]
+  },
+  {
+    "country": "إندونيسيا",
+    "countryEn": "Indonesia",
+    "tz": "Asia/Jakarta",
+    "method": 20,
+    "cities": [
+      { "key": "jakarta-id", "name": "جاكرتا", "en": "Jakarta" },
+      { "key": "surabaya-id", "name": "سورابايا", "en": "Surabaya" }
+    ]
+  },
+  {
+    "country": "بريطانيا",
+    "countryEn": "United Kingdom",
+    "tz": "Europe/London",
+    "method": 3,
+    "cities": [
+      { "key": "london-uk", "name": "لندن", "en": "London" },
+      { "key": "manchester-uk", "name": "مانشستر", "en": "Manchester" }
+    ]
+  },
+  {
+    "country": "ألمانيا",
+    "countryEn": "Germany",
+    "tz": "Europe/Berlin",
+    "method": 3,
+    "cities": [
+      { "key": "berlin-de", "name": "برلين", "en": "Berlin" },
+      { "key": "munich-de", "name": "ميونخ", "en": "Munich" }
+    ]
+  },
+  {
+    "country": "فرنسا",
+    "countryEn": "France",
+    "tz": "Europe/Paris",
+    "method": 12,
+    "cities": [
+      { "key": "paris-fr", "name": "باريس", "en": "Paris" },
+      { "key": "marseille-fr", "name": "مارسيليا", "en": "Marseille" }
+    ]
+  },
+  {
+    "country": "أمريكا",
+    "countryEn": "United States",
+    "tz": "America/New_York",
+    "method": 2,
+    "cities": [
+      { "key": "newyork-us", "name": "نيويورك", "en": "New York" },
+      { "key": "chicago-us", "name": "شيكاغو", "en": "Chicago" }
+    ]
+  }
+]

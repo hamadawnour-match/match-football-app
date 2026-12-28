@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#080d18" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>ماتش — نتايج الكورة لحظة بلحظة</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="ball" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="9.2" fill="#eef3fb"/><path d="M12 7.1l3.7 2.7-1.4 4.4H9.7L8.3 9.8 12 7.1z" fill="#0b1220"/><path d="M12 2.9v4.2M20.9 9.3l-4.1 1.7M17.1 20.5l-2.8-4.1M6.9 20.5l2.8-4.1M3.1 9.3l4.1 1.7" stroke="#0b1220" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg></div>
+          <div class="brand-text">
+            <h1>ماتش</h1>
+            <p id="todayLabel">نتايج الكورة</p>
+          </div>
+        </div>
+        <button class="city-chip" id="cityBtn" type="button">
+          <span class="pin" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13"><path d="M12 22s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="11" r="2.6" fill="currentColor"/></svg></span>
+          <span id="cityName">القاهرة</span>
+        </button>
+      </header>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab is-active" data-tab="today" role="tab" type="button">النهاردة</button>
+        <button class="tab" data-tab="yesterday" role="tab" type="button">امبارح</button>
+      </nav>
+
+      <main id="feed" class="feed" aria-live="polite">
+        <div class="skeleton-wrap">
+          <div class="skeleton"></div>
+          <div class="skeleton"></div>
+          <div class="skeleton"></div>
+        </div>
+      </main>
+
+      <footer class="footer">
+        <a href="https://5dollarfootballapi.com" target="_blank" rel="noopener">Football data by 5DollarFootballAPI</a>
+        <span class="sep">·</span>
+        <span>مواعيد الصلاة من Aladhan</span>
+      </footer>
+    </div>
+
+    <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+
+    <section class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-label="اختار المدينة">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2>البلد والمدينة</h2>
+        <button class="close" id="sheetClose" type="button" aria-label="اقفل">✕</button>
+      </div>
+      <p class="muted">بنحسب مواعيد الصلاة بطريقة الحساب الرسمية لكل بلد، والوقت بوقت المدينة نفسها.</p>
+      <div class="prayer-box" id="prayerBox" hidden></div>
+      <div id="cityList" class="city-list"></div>
+    </section>
+
+    <div class="blackout" id="blackout" hidden>
+      <div class="bo-stars" aria-hidden="true"></div>
+      <div class="bo-inner">
+        <div class="bo-moon" aria-hidden="true"><svg viewBox="0 0 24 24" width="46" height="46"><path d="M21 12.9A9 9 0 1 1 11.1 3a7.2 7.2 0 0 0 9.9 9.9z" fill="#ffd166"/></svg></div>
+        <h2 id="boPrayer">وقت صلاة العصر</h2>
+        <p class="bo-sub">النتايج مستخبية <span id="boMinutes">15</span> دقيقة احترامًا لوقت الصلاة</p>
+        <div class="bo-timer" id="boTimer">15:00</div>
+        <p class="bo-note">هترجع النتايج الساعة <span id="boBack">—</span> إن شاء الله</p>
+      </div>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,4 @@
+node_modules/
+.env
+shots/
+data/prayer-cache.json
