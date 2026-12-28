@@ -244,6 +244,8 @@ async function buildState(query) {
   return {
     now: now.toISOString(),
     demo: config.demo,
+    // false right after a cold start until the first poll lands
+    ready: config.demo ? true : Boolean(state.todayUpdatedAt),
     city: blackout.city,
     blackout: {
       active: blackout.active,

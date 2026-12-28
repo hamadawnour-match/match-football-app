@@ -44,6 +44,18 @@ async function load() {
   const res = await fetch('/api/state?' + params.toString(), { cache: 'no-store' });
   if (!res.ok) throw new Error('state failed: ' + res.status);
   const data = await res.json();
+
+  // Cold start (free hosting sleeps): the cache is still filling up. Show the
+  // loading state and check again shortly instead of a false "no matches".
+  if (!data.ready) {
+    last = data;
+    if (!feed.querySelector('.skeleton')) {
+      feed.innerHTML = '<div class="skeleton-wrap"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>';
+    }
+    setTimeout(() => load().catch(() => {}), 1500);
+    return;
+  }
+
   last = data;
   city = data.city.key;
   localStorage.setItem('match.city', city);
