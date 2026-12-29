@@ -29,6 +29,88 @@ const LEAGUES = {
 
 const rate = { limit: null, remaining: null, reset: null, calls: 0, lastError: null };
 
+// The vendor occasionally returns the same fixture twice: different ids, the
+// teams swapped, kickoffs a few seconds apart. Two rows for one match reads as
+// two matches on screen, so they are collapsed here, before anything else sees
+// them.
+const DEDUPE_WINDOW_S = 180; // "a couple of minutes" between the two kickoffs
+const MERGE_FIELDS = ['status', 'statusReason', 'minute', 'scoreHome', 'scoreAway', 'halfHome', 'halfAway'];
+
+function nameKey(s) {
+  return String(s || '')
+    .toLowerCase()
+    .replace(/[\u2019'`.,]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function teamSet(m) {
+  return [nameKey(m.home), nameKey(m.away)].sort().join('|');
+}
+
+// A provider-side marker, if the vendor ever sends one. Unknown fields are
+// ignored; the fallback is the earlier kickoff.
+function markedCanonical(row) {
+  if (!row || typeof row !== 'object') return false;
+  if (row.canonical === true || row.is_canonical === true) return true;
+  if (row.primary === true || row.is_primary === true) return true;
+  if (row.duplicate === true || row.duplicate_of != null) return false;
+  return false;
+}
+
+function isMarkedDuplicate(row) {
+  return Boolean(row && (row.duplicate === true || row.duplicate_of != null));
+}
+
+// Same fixture when it is the same league and the same two teams in either
+// order, with kickoffs close together. Teams that differ in more than order
+// are never merged.
+function sameFixture(a, b) {
+  if (a.league.id !== b.league.id) return false;
+  if (teamSet(a) !== teamSet(b)) return false;
+  return Math.abs(a.kickoffTs - b.kickoffTs) <= DEDUPE_WINDOW_S;
+}
+
+function dedupeFixtures(rows) {
+  const kept = [];
+  for (const row of rows) {
+    if (isMarkedDuplicate(row)) continue;
+    const idx = kept.findIndex((k) => sameFixture(k, row));
+    if (idx === -1) {
+      kept.push({ ...row });
+      continue;
+    }
+    const a = kept[idx];
+    // Keep the row the provider marks canonical; otherwise the earlier kickoff.
+    let keep = a;
+    let drop = row;
+    const ca = a.canonical === true;
+    const cr = row.canonical === true;
+    if (cr && !ca) {
+      keep = row;
+      drop = a;
+    } else if (!cr && !ca && row.kickoffTs < a.kickoffTs) {
+      keep = row;
+      drop = a;
+    }
+    // The row we keep supplies the fixture; the row we drop may still know
+    // more about the match itself (it kicked off, it has a score).
+    const merged = { ...keep };
+    const started = (m) => m.status === 'in_play' || m.status === 'finished';
+    const minuteOf = (m) => (typeof m.minute === 'number' ? m.minute : -1);
+    if (started(drop) && (!started(merged) || minuteOf(drop) > minuteOf(merged))) {
+      for (const field of MERGE_FIELDS) merged[field] = drop[field];
+    } else {
+      for (const field of MERGE_FIELDS) {
+        if (merged[field] == null && drop[field] != null) merged[field] = drop[field];
+      }
+    }
+    kept[idx] = merged;
+  }
+  // the marker is internal bookkeeping; keep it out of the served payload
+  return kept.map(({ canonical, ...rest }) => rest);
+}
+
 function httpJson(url, { timeoutMs = 12000, tries = 2 } = {}) {
   return new Promise((resolve, reject) => {
     let attempt = 0;
@@ -117,6 +199,7 @@ function normalise(row) {
     scoreAway: row.goals?.away ?? null,
     halfHome: row.goals?.half_home ?? null,
     halfAway: row.goals?.half_away ?? null,
+    canonical: markedCanonical(row),
   };
 }
 
@@ -124,7 +207,7 @@ async function fetchLive() {
   const url = `${config.footballApiBase}/fixtures?status=live&per_page=500`;
   const json = await httpJson(url);
   if (!json.success) throw new Error('provider returned success:0');
-  return (json.data || []).map(normalise);
+  return dedupeFixtures((json.data || []).map(normalise));
 }
 
 // A window of at most 24h, in unix seconds.
@@ -139,7 +222,7 @@ async function fetchWindow(startTs, endTs) {
     if (!json.pagination?.has_more || page >= 3) break;
     page += 1;
   }
-  return out;
+  return dedupeFixtures(out);
 }
 
-module.exports = { meta: META, fetchLive, fetchWindow, normalise, rate };
+module.exports = { meta: META, fetchLive, fetchWindow, normalise, dedupeFixtures, rate };

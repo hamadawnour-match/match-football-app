@@ -246,7 +246,8 @@ async function buildState(query) {
   }
 
   const blackout = await prayer.state(cityKey, now);
-  const mergedToday = mergeLive(today, live);
+  // merging live rows in can reintroduce a duplicate the provider sent twice
+  const mergedToday = provider.dedupeFixtures(mergeLive(today, live));
   const visibleToday = blackout.active ? hideScores(mergedToday) : mergedToday;
   const visibleYesterday = blackout.active ? hideScores(yesterday) : yesterday;
 
