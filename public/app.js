@@ -2,6 +2,12 @@
 
 // Mobile client. Everything it shows comes from /api/state, which is served
 // from the server's cache - the football API key never reaches the browser.
+//
+// Two rules this file exists to keep:
+//   1. A sleeping host must never reach the user as an error page. While the
+//      app has no data it keeps the boot screen up and retries by itself.
+//   2. Nothing may look live when it is not. Demo fixtures say so loudly, and
+//      a feed that stopped refreshing says so too.
 
 const feed = document.getElementById('feed');
 const todayLabel = document.getElementById('todayLabel');
@@ -17,9 +23,20 @@ const boPrayer = document.getElementById('boPrayer');
 const boTimer = document.getElementById('boTimer');
 const boBack = document.getElementById('boBack');
 const boMinutes = document.getElementById('boMinutes');
+const bootEl = document.getElementById('boot');
+const bootTitle = document.getElementById('bootTitle');
+const bootNote = document.getElementById('bootNote');
+const bootRetry = document.getElementById('bootRetry');
+const demoNotice = document.getElementById('demoNotice');
+const staleNotice = document.getElementById('staleNotice');
 
 const demoNow = new URLSearchParams(location.search).get('demo_now');
-const CLOCK = { 'ar-EG-u-nu-latn': true };
+
+// How long the boot screen stays quiet before it explains itself.
+const BOOT_PATIENT_MS = 25000;
+const BOOT_LONG_MS = 90000;
+// A feed older than this is not presented as current any more.
+const STALE_AFTER_S = 240;
 
 let city = localStorage.getItem('match.city') || null;
 let tab = 'today';
@@ -27,6 +44,11 @@ let last = null;
 let clockOffsetMs = 0; // serverNow - clientNow
 let citiesCache = null;
 let tickTimer = null;
+let bootStartedAt = null;
+let bootTimer = null;
+let retryTimer = null;
+let attempts = 0;
+let staleView = false;
 
 function timeLabel(iso) {
   return new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
@@ -37,23 +59,91 @@ function timeLabel(iso) {
   }).format(new Date(iso));
 }
 
+/* ---------------- boot screen ---------------- */
+
+function startBoot() {
+  if (bootStartedAt) return;
+  bootStartedAt = Date.now();
+  bootEl.hidden = false;
+  scheduleBootText();
+}
+
+function scheduleBootText() {
+  if (bootTimer) clearTimeout(bootTimer);
+  if (!bootStartedAt || bootEl.hidden) return;
+  const elapsed = Date.now() - bootStartedAt;
+  const wait = elapsed < BOOT_PATIENT_MS ? BOOT_PATIENT_MS - elapsed : BOOT_LONG_MS - elapsed;
+  bootTimer = setTimeout(() => {
+    if (bootEl.hidden) return;
+    const now = Date.now() - bootStartedAt;
+    if (now >= BOOT_LONG_MS) {
+      bootTitle.textContent = 'لسه بنحاول';
+      bootNote.textContent = 'السيرفر مش راضي يصحى. بنجرب لوحدنا كل شوية — أو دوس «جرّب تاني».';
+      bootRetry.hidden = false;
+    } else if (now >= BOOT_PATIENT_MS) {
+      bootTitle.textContent = 'بيجهز، ثانية';
+      bootNote.textContent = 'الموقع بينام لما مفيش زوار، وأول فتحة بتاخد لحد دقيقة. بنحاول لوحدنا، استنى شوية.';
+    }
+    scheduleBootText();
+  }, Math.max(1000, wait));
+}
+
+function endBoot() {
+  bootStartedAt = null;
+  attempts = 0;
+  if (bootTimer) clearTimeout(bootTimer);
+  bootTimer = null;
+  if (retryTimer) clearTimeout(retryTimer);
+  retryTimer = null;
+  bootEl.hidden = true;
+  bootRetry.hidden = true;
+}
+
+function retryDelay() {
+  // 1s, 2s, 3s, 4s, then every 5s: enough to catch a wake-up quickly without
+  // hammering the instance while it boots.
+  return Math.min(1000 * Math.max(1, attempts), 5000);
+}
+
+function retryLater(fixedDelay) {
+  attempts += 1;
+  startBoot();
+  if (retryTimer) return;
+  retryTimer = setTimeout(() => {
+    retryTimer = null;
+    load().catch(() => {});
+  }, fixedDelay || retryDelay());
+}
+
+/* ---------------- data ---------------- */
+
 async function load() {
   const params = new URLSearchParams();
   if (city) params.set('city', city);
   if (demoNow) params.set('demo_now', demoNow);
-  const res = await fetch('/api/state?' + params.toString(), { cache: 'no-store' });
-  if (!res.ok) throw new Error('state failed: ' + res.status);
-  const data = await res.json();
 
-  // Cold start (free hosting sleeps): the cache is still filling up. Show the
-  // loading state and check again shortly instead of a false "no matches".
-  if (!data.ready) {
-    last = data;
-    if (!feed.querySelector('.skeleton')) {
-      feed.innerHTML = '<div class="skeleton-wrap"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>';
+  let data;
+  try {
+    const res = await fetch('/api/state?' + params.toString(), { cache: 'no-store' });
+    // A host that is still waking answers 502/503 with its own page; that is
+    // "not ready yet", never something to show the user.
+    if (!res.ok) throw new Error('http ' + res.status);
+    data = await res.json();
+  } catch (err) {
+    if (last && last.ready) {
+      // We already have a screen: leave it up, the freshness notice covers it.
+      return;
     }
-    setTimeout(() => load().catch(() => {}), 1500);
+    retryLater();
     return;
+  }
+
+  if (!data.ready) {
+    // Awake, but the first provider poll has not landed yet.
+    if (!last || !last.ready) {
+      retryLater(1500);
+      return;
+    }
   }
 
   last = data;
@@ -61,7 +151,9 @@ async function load() {
   localStorage.setItem('match.city', city);
   clockOffsetMs = new Date(data.now).getTime() - Date.now();
   render();
+  renderNotices();
   updateBlackout();
+  endBoot();
 }
 
 /* ---------------- rendering ---------------- */
@@ -88,6 +180,10 @@ function escapeHtml(s) {
 
 function statusCell(match) {
   if (match.status === 'in_play') {
+    // A feed we are not refreshing cannot claim to be live this second.
+    if (staleView) {
+      return `<div class="score">${scoreText(match)}</div><div class="status stale">متأخر</div>`;
+    }
     const label =
       match.minute === 'استراحة' ? 'استراحة' : match.minute != null ? `<span dir="ltr">${match.minute}&#39;</span>` : 'جارية';
     return `<div class="score">${scoreText(match)}</div><div class="status live"><span class="pulse"></span>${label}</div>`;
@@ -107,7 +203,7 @@ function scoreText(match) {
 }
 
 function matchRow(match) {
-  const live = match.status === 'in_play' ? ' live' : '';
+  const live = match.status === 'in_play' && !staleView ? ' live' : '';
   return `
     <li class="match${live}">
       <div class="side home"><span class="team-name">${escapeHtml(match.home)}</span></div>
@@ -149,6 +245,7 @@ function emptyBlock(which) {
 
 function render() {
   if (!last) return;
+  staleView = feedIsStale();
   const view = last[tab];
   todayLabel.textContent = last[tab].dateLabel;
   cityNameEl.textContent = last.city.name;
@@ -162,6 +259,48 @@ function render() {
   renderPrayerBox();
 }
 
+/* ---------------- honesty notices ---------------- */
+
+function feedAgeSeconds() {
+  const age = last?.freshness?.ageSeconds;
+  return typeof age === 'number' ? age : null;
+}
+
+function feedIsStale() {
+  if (!last || last.demo) return false;
+  const status = last.provider?.status;
+  const age = feedAgeSeconds();
+  if (status && status !== 'ok' && status !== 'demo') return true;
+  if (age != null && age > STALE_AFTER_S) return true;
+  return false;
+}
+
+function renderNotices() {
+  if (!last) return;
+
+  // Demo fixtures: say it loudly, in the same place every time.
+  if (last.demo) {
+    demoNotice.hidden = false;
+    demoNotice.innerHTML =
+      '<b>أرقام تجريبية مش نتايج حقيقية.</b> الشاشة دي ماشية على مباريات محفوظة جوه التطبيق، مش على بيانات المباريات الحقيقية. متعتمدش على أي نتيجة فيها.';
+  } else {
+    demoNotice.hidden = true;
+  }
+
+  const stale = feedIsStale();
+  staleView = stale;
+  if (stale && !last.demo) {
+    const updatedAt = last.freshness?.updatedAt || last.provider?.updatedAt;
+    const when = updatedAt ? timeLabel(updatedAt) : null;
+    staleNotice.hidden = false;
+    staleNotice.innerHTML = `<b>النتايج مش بتتحدث دلوقتي.</b> ${
+      when ? `آخر تحديث للسيرفر كان الساعة ${when}.` : ''
+    } الأرقام اللي تحت آخر حاجة وصلتنا، وبنحاول نجيب الجديد.`;
+  } else {
+    staleNotice.hidden = true;
+  }
+}
+
 function renderPrayerBox() {
   if (!last?.prayersToday?.length) {
     prayerBox.hidden = true;
@@ -170,9 +309,7 @@ function renderPrayerBox() {
   prayerBox.hidden = false;
   const next = last.nextPrayer?.at;
   const rows = last.prayersToday
-    .map(
-      (p) => `<div><span>${escapeHtml(p.label)}</span><b>${timeLabel(p.at)}</b></div>`
-    )
+    .map((p) => `<div><span>${escapeHtml(p.label)}</span><b>${timeLabel(p.at)}</b></div>`)
     .join('');
   prayerBox.innerHTML = `
     <h4>مواعيد الصلاة النهاردة — ${escapeHtml(last.city.name)}</h4>
@@ -229,8 +366,12 @@ async function openSheet() {
   sheetBackdrop.hidden = false;
   document.body.style.overflow = 'hidden';
   if (!citiesCache) {
-    const res = await fetch('/api/cities');
-    citiesCache = await res.json();
+    try {
+      const res = await fetch('/api/cities');
+      citiesCache = await res.json();
+    } catch (err) {
+      citiesCache = { groups: [] };
+    }
   }
   renderCities();
   renderPrayerBox();
@@ -277,6 +418,11 @@ cityList.addEventListener('click', async (e) => {
 cityBtn.addEventListener('click', openSheet);
 sheetClose.addEventListener('click', closeSheet);
 sheetBackdrop.addEventListener('click', closeSheet);
+bootRetry.addEventListener('click', () => {
+  attempts = 0;
+  bootRetry.hidden = true;
+  load().catch(() => {});
+});
 
 document.querySelectorAll('.tab').forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -288,14 +434,17 @@ document.querySelectorAll('.tab').forEach((btn) => {
 
 /* ---------------- boot ---------------- */
 
-load().then(startTicking).catch((err) => {
-  feed.innerHTML = `
-    <div class="empty">
-      <h3>مش قادرين نجيب النتايج دلوقتي</h3>
-      <p>${escapeHtml(err.message)}<br/>جرّب تحديث الصفحة بعد شوية.</p>
-    </div>`;
-});
+startBoot();
+startTicking();
+load().catch(() => retryLater());
 
 setInterval(() => {
   load().catch(() => {});
 }, 20000);
+
+// Keep the shell on the phone so a sleeping host never shows an error page.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}

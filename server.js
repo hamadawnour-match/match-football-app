@@ -187,9 +187,16 @@ const MIME = {
   '.webmanifest': 'application/manifest+json',
 };
 
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+};
+
 function sendJson(res, code, body) {
   const payload = JSON.stringify(body);
   res.writeHead(code, {
+    ...CORS,
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
     'Content-Length': Buffer.byteLength(payload),
@@ -209,10 +216,12 @@ function serveStatic(res, pathname) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('not found');
       return;
     }
-    res.writeHead(200, {
+    const headers = {
       'Content-Type': MIME[path.extname(file)] || 'application/octet-stream',
       'Cache-Control': 'no-cache',
-    });
+    };
+    if (rel === '/sw.js') headers['Service-Worker-Allowed'] = '/';
+    res.writeHead(200, headers);
     res.end(buf);
   });
 }
@@ -241,11 +250,26 @@ async function buildState(query) {
   const visibleToday = blackout.active ? hideScores(mergedToday) : mergedToday;
   const visibleYesterday = blackout.active ? hideScores(yesterday) : yesterday;
 
+  // How old the numbers on screen are, so the client can say plainly that a
+  // feed stopped refreshing instead of passing it off as live.
+  const ageSeconds = config.demo
+    ? 0
+    : state.todayUpdatedAt
+    ? Math.max(0, Math.round((Date.now() - new Date(state.todayUpdatedAt).getTime()) / 1000))
+    : null;
+
   return {
     now: now.toISOString(),
     demo: config.demo,
     // false right after a cold start until the first poll lands
     ready: config.demo ? true : Boolean(state.todayUpdatedAt),
+    freshness: {
+      ageSeconds,
+      status: config.demo ? 'demo' : state.status,
+      lastError: config.demo ? null : state.lastError,
+      updatedAt: config.demo ? now.toISOString() : state.todayUpdatedAt,
+      liveUpdatedAt: config.demo ? now.toISOString() : state.liveUpdatedAt,
+    },
     city: blackout.city,
     blackout: {
       active: blackout.active,
@@ -281,6 +305,11 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
 
   try {
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, CORS).end();
+      return;
+    }
+
     if (url.pathname === '/api/cities') {
       return sendJson(res, 200, { groups: prayer.listCities(), default: config.defaultCity });
     }

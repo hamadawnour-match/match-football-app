@@ -43,6 +43,22 @@ window every 5 min and yesterday's every 30 min. Visitors are served from that
 cache, so the API key never reaches the browser and N visitors cost the same as
 one. Budget: ~72 calls/hour against a 300/hour allowance.
 
+**Cold start on a free host.** The free instance sleeps after 15 minutes idle
+and the next request gets a hosting error page, so the app never depends on the
+host answering first: `public/sw.js` keeps the shell (`index.html`, `app.js`,
+`styles.css`) on the phone and serves it immediately, and the page shows a
+boot screen ("بيجهز، ثانية") that retries `/api/state` on its own until the
+instance is awake, then renders. Nothing is shown from cache except the shell -
+`/api/*` is never cached, so no number on screen is a cached score.
+
+**Honesty notices.** Two things must never be mistaken for live results, so the
+screen says them out loud:
+- `demo: true` (DEMO=1, bundled fixtures) shows a red banner: "أرقام تجريبية مش
+  نتايج حقيقية".
+- A feed that stopped refreshing (provider erroring, or `freshness.ageSeconds`
+  over 4 minutes) shows an amber banner with the last update time, and any
+  in-play match stops pulsing and reads "متأخر" instead of a live minute.
+
 **Swapping the provider.** `src/providers/fivedollar.js` exports `fetchLive()`,
 `fetchWindow(start, end)` and a `meta` block (name + attribution). Anything that
 returns the same normalised match shape drops in without touching the UI.

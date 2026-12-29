@@ -29,6 +29,9 @@
         <button class="tab" data-tab="yesterday" role="tab" type="button">امبارح</button>
       </nav>
 
+      <div class="notice notice-demo" id="demoNotice" hidden></div>
+      <div class="notice notice-stale" id="staleNotice" hidden></div>
+
       <main id="feed" class="feed" aria-live="polite">
         <div class="skeleton-wrap">
           <div class="skeleton"></div>
@@ -42,6 +45,22 @@
         <span class="sep">·</span>
         <span>مواعيد الصلاة من Aladhan</span>
       </footer>
+    </div>
+
+    <!-- Shown from the very first paint, before any fetch resolves. The free
+         host sleeps when nobody visits, so the first open can take a minute:
+         this screen stays up and retries by itself instead of letting a hosting
+         error page reach the user. -->
+    <div class="boot" id="boot" role="status" aria-live="polite">
+      <div class="boot-inner">
+        <div class="boot-ball" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="34" height="34"><circle cx="12" cy="12" r="9.2" fill="#eef3fb"/><path d="M12 7.1l3.7 2.7-1.4 4.4H9.7L8.3 9.8 12 7.1z" fill="#0b1220"/><path d="M12 2.9v4.2M20.9 9.3l-4.1 1.7M17.1 20.5l-2.8-4.1M6.9 20.5l2.8-4.1M3.1 9.3l4.1 1.7" stroke="#0b1220" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>
+        </div>
+        <h2 id="bootTitle">بيجهز، ثانية</h2>
+        <p id="bootNote">بنجهّز النتايج. أول فتحة بعد فترة سكون ممكن تاخد نص دقيقة.</p>
+        <div class="boot-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+        <button class="boot-retry" id="bootRetry" type="button" hidden>جرّب تاني</button>
+      </div>
     </div>
 
     <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
